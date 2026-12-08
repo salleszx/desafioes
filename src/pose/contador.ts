@@ -48,11 +48,14 @@ export class Contador {
   private erroDaRep: string | null = null
   private ultimoT: number | null = null
 
-  constructor(
-    private regra: Regra,
-    private quadrosConfirmacao = 2,
-    private quadrosErro = 3,
-  ) {
+  private regra: Regra
+  private quadrosConfirmacao: number
+  private quadrosErro: number
+
+  constructor(regra: Regra, quadrosConfirmacao = 2, quadrosErro = 3) {
+    this.regra = regra
+    this.quadrosConfirmacao = quadrosConfirmacao
+    this.quadrosErro = quadrosErro
     if (regra.tipo === 'repeticoes') this.errosSeguidos = regra.checagens.map(() => 0)
   }
 
