@@ -1,22 +1,42 @@
 @import "tailwindcss";
 
+/*
+ * Sistema visual do Desafio ES (ver DESIGN.md).
+ * Inspirado na análise de design da Apple do repositório VoltAgent/awesome-design-md:
+ * telas claras e arejadas, interface discreta, uma única cor de ação,
+ * botões em pílula, cartões sem borda e blocos escuros para os destaques.
+ * A cor de ação é o laranja do Desafio ES.
+ */
 @theme {
-  --font-titulo: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
-  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif;
+  --font-titulo: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
 
-  --color-carvao: #0e1012;
-  --color-grafite: #171a1e;
-  --color-chumbo: #22262c;
-  --color-linha: #2e333a;
-  --color-gelo: #f4f5f6;
-  --color-nevoa: #9aa3ad;
-  --color-brasa: #ff5a1f;
-  --color-brasa-clara: #ff7a45;
-  --color-acerto: #3ddc97;
-  --color-falha: #ff6b6b;
-  --color-ouro: #ffc845;
-  --color-prata: #c9d1d9;
-  --color-bronze: #d08a52;
+  /* Superfícies */
+  --color-fundo: #f5f5f7;
+  --color-superficie: #ffffff;
+  --color-cinza: #e8e8ed;
+  --color-linha: #d2d2d7;
+  --color-escuro: #1d1d1f;
+  --color-escuro-2: #272729;
+
+  /* Texto */
+  --color-tinta: #1d1d1f;
+  --color-apagado: #6e6e73;
+
+  /* A única cor de ação */
+  --color-destaque: #c2410c;
+  --color-destaque-escuro: #9a3412;
+  --color-destaque-claro: #ff7a45;
+
+  /* Sinais */
+  --color-acerto: #188038;
+  --color-falha: #d70015;
+  --color-ouro: #a86b00;
+  --color-prata: #8e8e93;
+  --color-bronze: #a0522d;
+
+  --radius-cartao: 18px;
+  --radius-campo: 11px;
 
   --animate-pulo: pulo 420ms cubic-bezier(.2, 1.4, .4, 1);
   --animate-surgir: surgir 320ms ease-out both;
@@ -24,11 +44,11 @@
 
   @keyframes pulo {
     0% { transform: scale(1); }
-    40% { transform: scale(1.22); }
+    40% { transform: scale(1.18); }
     100% { transform: scale(1); }
   }
   @keyframes surgir {
-    from { opacity: 0; transform: translateY(10px); }
+    from { opacity: 0; transform: translateY(8px); }
     to { opacity: 1; transform: none; }
   }
   @keyframes tremer {
@@ -39,23 +59,26 @@
 }
 
 @layer base {
-  html { background: var(--color-carvao); color-scheme: dark; -webkit-tap-highlight-color: transparent; }
-  body { @apply min-h-dvh bg-carvao font-sans text-gelo antialiased; }
-  h1, h2, h3 { @apply font-titulo tracking-wide; text-wrap: balance; }
-  button, a, input, select, textarea { @apply outline-none focus-visible:ring-2 focus-visible:ring-brasa focus-visible:ring-offset-2 focus-visible:ring-offset-carvao; }
-  input, select, textarea { font-size: 16px; }
+  html { background: var(--color-fundo); color-scheme: light; -webkit-tap-highlight-color: transparent; }
+  body { @apply min-h-dvh bg-fundo font-sans text-[17px] leading-[1.47] text-tinta antialiased; letter-spacing: -0.022em; }
+  h1, h2, h3 { @apply font-titulo font-semibold; letter-spacing: -0.025em; line-height: 1.08; text-wrap: balance; }
+  h1 { letter-spacing: -0.035em; }
+  button, a, input, select, textarea { @apply outline-none focus-visible:ring-2 focus-visible:ring-destaque focus-visible:ring-offset-2 focus-visible:ring-offset-fundo; }
+  input, select, textarea { font-size: 17px; }
 }
 
 @layer components {
-  .cartao { @apply rounded-2xl border border-linha bg-grafite p-4 sm:p-5; }
-  .botao { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 font-semibold transition active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-40; }
-  .botao-principal { @apply bg-brasa text-carvao hover:bg-brasa-clara; }
-  .botao-secundario { @apply border border-linha bg-chumbo text-gelo hover:border-nevoa; }
-  .botao-perigo { @apply border border-falha/40 bg-falha/10 text-falha hover:bg-falha/20; }
-  .campo { @apply min-h-11 w-full rounded-xl border border-linha bg-carvao px-3 text-gelo placeholder:text-nevoa/60 focus:border-brasa; }
-  .rotulo { @apply mb-1 block text-sm font-medium text-nevoa; }
-  .etiqueta { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold; }
+  .cartao { @apply rounded-cartao border border-transparent bg-superficie p-5 sm:p-6; }
+  .botao { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-[22px] text-[17px] font-medium transition active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-40; letter-spacing: -0.022em; }
+  .botao-principal { @apply bg-destaque text-white hover:bg-destaque-escuro; }
+  .botao-secundario { @apply bg-cinza text-tinta hover:bg-linha; }
+  .botao-perigo { @apply bg-falha/10 text-falha hover:bg-falha/15; }
+  .campo { @apply min-h-11 w-full rounded-campo border border-linha bg-superficie px-3.5 text-tinta placeholder:text-apagado/70 focus:border-destaque; }
+  .rotulo { @apply mb-1.5 block text-sm font-medium text-apagado; }
+  .etiqueta { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium; }
   .numero { font-variant-numeric: tabular-nums; }
+  /* Bloco escuro para destaques (alterna com as telas claras) */
+  .bloco-escuro { @apply rounded-[28px] bg-escuro text-white; }
 }
 
 @media (prefers-reduced-motion: reduce) {

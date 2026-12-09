@@ -56,66 +56,61 @@ function unidade(e: Exercicio, n: number) {
 
 <template>
   <div v-if="desafio" class="grid gap-5">
-    <section class="relative overflow-hidden rounded-3xl bg-brasa p-5 text-carvao sm:p-7">
-      <div class="pointer-events-none absolute -right-10 -top-12 font-titulo text-[180px] font-extrabold leading-none text-carvao/10 select-none">ES</div>
-      <p class="text-sm font-semibold opacity-80 first-letter:uppercase">{{ dataPorExtenso(data) }}</p>
-      <h1 class="mt-1 text-4xl font-extrabold sm:text-5xl">Desafio do dia</h1>
-      <p class="mt-1 font-medium">
-        {{ itens.length }} exercícios · vale até <span class="numero">{{ maximoHoje }}</span> pontos
+    <section class="bloco-escuro relative overflow-hidden px-6 pb-8 pt-9 text-center sm:px-10 sm:pt-12">
+      <p class="text-sm text-white/60 first-letter:uppercase">{{ dataPorExtenso(data) }}</p>
+      <h1 class="mt-2 text-5xl sm:text-6xl">Desafio do dia</h1>
+      <p class="mt-3 text-xl text-white/80 sm:text-2xl">
+        {{ itens.length }} exercícios. Até <span class="numero">{{ maximoHoje }}</span> pontos.
       </p>
-      <div class="mt-5 flex items-center gap-4">
-        <AnelProgresso :valor="feitosHoje" :maximo="itens.length" :tamanho="76" :espessura="8" cor="var(--color-carvao)">
-          <span class="numero font-titulo text-2xl font-extrabold">{{ feitosHoje }}/{{ itens.length }}</span>
+      <div class="mt-7 grid justify-items-center gap-5">
+        <AnelProgresso :valor="feitosHoje" :maximo="itens.length" :tamanho="96" :espessura="7" cor="var(--color-destaque-claro)" trilho="rgba(255,255,255,0.14)">
+          <span class="numero text-2xl font-semibold">{{ feitosHoje }}/{{ itens.length }}</span>
         </AnelProgresso>
-        <RouterLink
-          v-if="proximo"
-          :to="{ name: 'exercicio', params: { id: proximo.exercicio.id } }"
-          class="botao flex-1 bg-carvao text-gelo hover:bg-grafite sm:flex-none"
-        >
+        <RouterLink v-if="proximo" :to="{ name: 'exercicio', params: { id: proximo.exercicio.id } }" class="botao bg-destaque-claro px-7 text-escuro hover:bg-[#ff9466]">
           {{ feitosHoje === 0 ? 'Começar desafio' : 'Continuar' }} <ChevronRight :size="18" />
         </RouterLink>
-        <p v-else class="text-lg font-bold">Desafio de hoje encerrado. Volte amanhã!</p>
+        <p v-else class="text-lg font-medium">Desafio de hoje encerrado. Volte amanhã.</p>
       </div>
     </section>
 
     <section class="grid grid-cols-3 gap-3">
       <div class="cartao !p-3 text-center">
-        <p class="numero font-titulo text-3xl font-bold">{{ pontosHoje }}</p>
-        <p class="text-xs text-nevoa">pontos hoje</p>
+        <p class="numero text-3xl font-semibold">{{ pontosHoje }}</p>
+        <p class="text-xs text-apagado">pontos hoje</p>
       </div>
-      <RouterLink :to="{ name: 'ranking' }" class="cartao !p-3 text-center transition hover:border-brasa/60">
-        <p class="numero flex items-center justify-center gap-1 font-titulo text-3xl font-bold">
+      <RouterLink :to="{ name: 'ranking' }" class="cartao !p-3 text-center transition hover:shadow-[0_6px_24px_rgba(0,0,0,0.07)]">
+        <p class="numero flex items-center justify-center gap-1 text-3xl font-semibold">
           <Trophy :size="20" class="text-ouro" />{{ posicaoSemana ? `${posicaoSemana}º` : '–' }}
         </p>
-        <p class="text-xs text-nevoa"><span class="numero">{{ pontosSemana }}</span> pts na semana</p>
+        <p class="text-xs text-apagado"><span class="numero">{{ pontosSemana }}</span> pts na semana</p>
       </RouterLink>
       <div class="cartao !p-3 text-center">
-        <p class="numero flex items-center justify-center gap-1 font-titulo text-3xl font-bold">
-          <Flame :size="20" class="text-brasa" />{{ sequencia }}
+        <p class="numero flex items-center justify-center gap-1 text-3xl font-semibold">
+          <Flame :size="20" class="text-destaque" />{{ sequencia }}
         </p>
-        <p class="text-xs text-nevoa">dias seguidos</p>
+        <p class="text-xs text-apagado">dias seguidos</p>
       </div>
     </section>
 
     <section class="grid gap-3">
       <div class="flex items-baseline justify-between">
-        <h2 class="text-2xl font-bold">Etapas</h2>
-        <span v-if="desafio.travado" class="etiqueta bg-chumbo text-nevoa"><Lock :size="12" /> definido pelo Eder</span>
+        <h2 class="text-2xl font-semibold">Etapas</h2>
+        <span v-if="desafio.travado" class="etiqueta bg-cinza text-apagado"><Lock :size="12" /> definido pelo Eder</span>
       </div>
-      <p v-if="itens.length === 0" class="cartao text-nevoa">O desafio de hoje ainda não tem exercícios. Fale com o Eder.</p>
+      <p v-if="itens.length === 0" class="cartao text-apagado">O desafio de hoje ainda não tem exercícios. Fale com o Eder.</p>
       <component
         :is="item.resultado ? 'div' : 'RouterLink'"
         v-for="(item, i) in itens"
         :key="item.exercicio.id"
         :to="item.resultado ? undefined : { name: 'exercicio', params: { id: item.exercicio.id } }"
         class="cartao flex animate-surgir items-center gap-4 transition"
-        :class="!item.resultado && 'hover:border-brasa/60'"
+        :class="!item.resultado && 'hover:shadow-[0_6px_24px_rgba(0,0,0,0.07)]'"
         :style="{ animationDelay: `${i * 60}ms` }"
       >
         <div
-          class="grid size-12 shrink-0 place-items-center rounded-xl font-titulo text-xl font-bold"
+          class="grid size-11 shrink-0 place-items-center rounded-full text-lg font-semibold"
           :class="
-            !item.resultado ? 'bg-chumbo text-nevoa'
+            !item.resultado ? 'bg-cinza text-apagado'
             : item.resultado.desistiu ? 'bg-falha/15 text-falha'
             : 'bg-acerto/15 text-acerto'
           "
@@ -126,27 +121,27 @@ function unidade(e: Exercicio, n: number) {
         </div>
         <div class="min-w-0 flex-1">
           <p class="truncate text-lg font-semibold">{{ item.exercicio.nome }}</p>
-          <p class="text-sm text-nevoa">
+          <p class="text-sm text-apagado">
             {{ NOME_GRUPO[item.exercicio.grupo] }} · {{ NOME_DIFICULDADE[item.exercicio.dificuldade] }}
             · <span class="numero whitespace-nowrap"><Timer v-if="item.exercicio.medida === 'segundos'" :size="12" class="inline" /> {{ unidade(item.exercicio, item.alvo) }}</span>
           </p>
         </div>
         <div class="text-right">
           <template v-if="item.resultado">
-            <p class="numero font-titulo text-2xl font-bold" :class="item.resultado.pontos < 0 ? 'text-falha' : 'text-acerto'">
+            <p class="numero text-2xl font-semibold" :class="item.resultado.pontos < 0 ? 'text-falha' : 'text-acerto'">
               {{ item.resultado.pontos > 0 ? '+' : '' }}{{ item.resultado.pontos }}
             </p>
-            <p class="numero text-xs text-nevoa">{{ item.resultado.feitas }}/{{ item.resultado.alvo }}</p>
+            <p class="numero text-xs text-apagado">{{ item.resultado.feitas }}/{{ item.resultado.alvo }}</p>
           </template>
           <template v-else>
-            <p class="numero font-titulo text-2xl font-bold text-nevoa">{{ item.valor }}</p>
-            <p class="text-xs text-nevoa">pontos</p>
+            <p class="numero text-2xl font-semibold text-apagado">{{ item.valor }}</p>
+            <p class="text-xs text-apagado">pontos</p>
           </template>
         </div>
       </component>
     </section>
 
-    <p class="text-center text-xs text-nevoa">
+    <p class="text-center text-xs text-apagado">
       Parar no meio de um exercício tira 1 ponto. Só contam as repetições feitas do jeito certo.
     </p>
   </div>

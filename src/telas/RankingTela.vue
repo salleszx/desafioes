@@ -40,15 +40,15 @@ const periodos: { id: Periodo; rotulo: string }[] = [
 <template>
   <div v-if="carregado" class="grid gap-5">
     <header class="flex flex-wrap items-end justify-between gap-3">
-      <h1 class="text-5xl font-extrabold">Ranking</h1>
-      <div class="flex rounded-xl border border-linha bg-grafite p-1" role="tablist">
+      <h1 class="text-5xl font-semibold">Ranking</h1>
+      <div class="flex rounded-full bg-cinza p-1" role="tablist">
         <button
           v-for="p in periodos"
           :key="p.id"
           role="tab"
           :aria-selected="periodo === p.id"
-          class="min-h-10 rounded-lg px-4 text-sm font-semibold transition"
-          :class="periodo === p.id ? 'bg-brasa text-carvao' : 'text-nevoa hover:text-gelo'"
+          class="min-h-9 rounded-full px-4 text-sm font-medium transition"
+          :class="periodo === p.id ? 'bg-superficie text-tinta shadow-[0_1px_4px_rgba(0,0,0,0.12)]' : 'text-apagado hover:text-tinta'"
           @click="periodo = p.id"
         >{{ p.rotulo }}</button>
       </div>
@@ -57,7 +57,7 @@ const periodos: { id: Periodo; rotulo: string }[] = [
     <section v-if="premios.trim()" class="cartao flex gap-3 border-ouro/40 bg-ouro/5">
       <Gift :size="24" class="shrink-0 text-ouro" />
       <div>
-        <h2 class="text-xl font-bold text-ouro">Prêmios</h2>
+        <h2 class="text-xl font-semibold">Prêmios</h2>
         <p class="whitespace-pre-line">{{ premios }}</p>
       </div>
     </section>
@@ -66,13 +66,13 @@ const periodos: { id: Periodo; rotulo: string }[] = [
       <div v-for="l in ordemPodio" :key="l.usuario.id" class="grid animate-surgir justify-items-center gap-2 text-center">
         <Crown v-if="l.posicao === 1" :size="26" class="text-ouro" />
         <span
-          class="grid size-14 place-items-center rounded-full font-titulo text-2xl font-extrabold text-carvao"
-          :class="[corPosicao(l.posicao), souEu(l) && 'ring-4 ring-brasa ring-offset-2 ring-offset-carvao']"
+          class="grid size-14 place-items-center rounded-full text-2xl font-semibold text-white"
+          :class="[corPosicao(l.posicao), souEu(l) && 'ring-4 ring-destaque ring-offset-2 ring-offset-fundo']"
         >{{ nomePublico(l.usuario)[0] }}</span>
         <p class="w-full truncate font-semibold">{{ nomePublico(l.usuario) }}</p>
-        <div class="grid w-full place-items-center rounded-t-xl bg-grafite pt-2" :class="alturaPodio(l.posicao)">
-          <span class="font-titulo text-3xl font-extrabold">{{ l.posicao }}º</span>
-          <span class="numero text-xs text-nevoa">{{ l.pontos }} pts</span>
+        <div class="grid w-full place-items-center rounded-t-xl bg-superficie pt-2" :class="alturaPodio(l.posicao)">
+          <span class="text-3xl font-semibold">{{ l.posicao }}º</span>
+          <span class="numero text-xs text-apagado">{{ l.pontos }} pts</span>
         </div>
       </div>
     </section>
@@ -82,16 +82,16 @@ const periodos: { id: Periodo; rotulo: string }[] = [
         v-for="l in linhas"
         :key="l.usuario.id"
         class="cartao flex items-center gap-3 !py-3"
-        :class="souEu(l) && '!border-brasa bg-brasa/5'"
+        :class="souEu(l) && '!border-destaque bg-destaque/5'"
       >
-        <span class="numero w-8 text-center font-titulo text-2xl font-bold text-nevoa">{{ l.posicao }}º</span>
+        <span class="numero w-8 text-center text-2xl font-semibold text-apagado">{{ l.posicao }}º</span>
         <div class="min-w-0 flex-1">
-          <p class="truncate font-semibold">{{ nomePublico(l.usuario) }} <span v-if="souEu(l)" class="text-sm text-brasa">(você)</span></p>
-          <p class="text-xs text-nevoa">{{ l.desafiosCompletos }} {{ l.desafiosCompletos === 1 ? 'desafio completo' : 'desafios completos' }}</p>
+          <p class="truncate font-semibold">{{ nomePublico(l.usuario) }} <span v-if="souEu(l)" class="text-sm text-destaque">(você)</span></p>
+          <p class="text-xs text-apagado">{{ l.desafiosCompletos }} {{ l.desafiosCompletos === 1 ? 'desafio completo' : 'desafios completos' }}</p>
         </div>
-        <span class="numero font-titulo text-2xl font-bold">{{ l.pontos }}</span>
+        <span class="numero text-2xl font-semibold">{{ l.pontos }}</span>
       </li>
     </ol>
-    <p v-if="!linhas.length" class="cartao text-nevoa">Nenhum aluno no ranking ainda.</p>
+    <p v-if="!linhas.length" class="cartao text-apagado">Nenhum aluno no ranking ainda.</p>
   </div>
 </template>

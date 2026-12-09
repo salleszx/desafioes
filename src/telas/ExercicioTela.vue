@@ -307,12 +307,12 @@ const unidade = computed(() => (porTempo.value ? 'segundos' : 'repetições'))
     <template v-if="etapa === 'preparo'">
       <header>
         <div class="mb-2 flex flex-wrap gap-2">
-          <span class="etiqueta bg-chumbo text-nevoa">{{ NOME_GRUPO[exercicio.grupo] }}</span>
-          <span class="etiqueta bg-brasa/15 text-brasa">{{ NOME_DIFICULDADE[exercicio.dificuldade] }} · {{ valorTotal }} pts</span>
+          <span class="etiqueta bg-cinza text-apagado">{{ NOME_GRUPO[exercicio.grupo] }}</span>
+          <span class="etiqueta bg-destaque/15 text-destaque">{{ NOME_DIFICULDADE[exercicio.dificuldade] }} · {{ valorTotal }} pts</span>
         </div>
-        <h1 class="text-5xl font-extrabold">{{ exercicio.nome }}</h1>
-        <p class="mt-1 text-lg text-nevoa">
-          Meta: <strong class="numero text-gelo">{{ alvo }} {{ unidade }}</strong> feitas do jeito certo
+        <h1 class="text-5xl font-semibold">{{ exercicio.nome }}</h1>
+        <p class="mt-1 text-lg text-apagado">
+          Meta: <strong class="numero text-tinta">{{ alvo }} {{ unidade }}</strong> feitas do jeito certo
         </p>
       </header>
 
@@ -323,7 +323,7 @@ const unidade = computed(() => (porTempo.value ? 'segundos' : 'repetições'))
       <Demonstracao :exercicio="exercicio" />
 
       <section class="cartao grid gap-3">
-        <h2 class="text-2xl font-bold">O que a câmera confere</h2>
+        <h2 class="text-2xl font-semibold">O que a câmera confere</h2>
         <ul class="grid gap-2">
           <li v-for="c in exercicio.criterios" :key="c" class="flex gap-2">
             <Check :size="20" class="mt-0.5 shrink-0 text-acerto" /> {{ c }}
@@ -332,10 +332,10 @@ const unidade = computed(() => (porTempo.value ? 'segundos' : 'repetições'))
       </section>
 
       <section class="cartao flex gap-3">
-        <Smartphone :size="28" class="shrink-0 text-brasa" />
+        <Smartphone :size="28" class="shrink-0 text-destaque" />
         <div>
-          <h2 class="text-xl font-bold">Posição do celular</h2>
-          <p class="text-nevoa">
+          <h2 class="text-xl font-semibold">Posição do celular</h2>
+          <p class="text-apagado">
             Apoie o celular no chão ou numa cadeira, a uns 2 metros,
             {{ exercicio.camera === 'lado' ? 'com o seu corpo de lado para a câmera' : 'de frente para você' }}.
             O corpo inteiro precisa aparecer, da cabeça aos pés.
@@ -343,7 +343,7 @@ const unidade = computed(() => (porTempo.value ? 'segundos' : 'repetições'))
         </div>
       </section>
 
-      <p class="text-sm text-nevoa">
+      <p class="text-sm text-apagado">
         Ao terminar a meta, os pontos entram sozinhos. Se parar no meio ou sair do site por mais de 2 minutos,
         você fica com os pontos do que fez e perde {{ PENALIDADE_DESISTENCIA }} ponto.
       </p>
@@ -351,10 +351,10 @@ const unidade = computed(() => (porTempo.value ? 'segundos' : 'repetições'))
       <p v-if="erroCamera" class="cartao border-falha/40 text-falha" role="alert">
         <CameraOff :size="18" class="mr-1 inline" /> {{ erroCamera }}
       </p>
-      <p v-if="!regra" class="cartao text-nevoa">A câmera ainda não sabe avaliar este exercício.</p>
+      <p v-if="!regra" class="cartao text-apagado">A câmera ainda não sabe avaliar este exercício.</p>
 
       <div class="sticky bottom-4 grid gap-2">
-        <button class="botao botao-principal min-h-14 text-lg shadow-lg shadow-brasa/20" :disabled="!regra" @click="ligarCamera">
+        <button class="botao botao-principal min-h-14 text-lg shadow-lg shadow-destaque/20" :disabled="!regra" @click="ligarCamera">
           <Camera :size="20" /> Ligar câmera e começar
         </button>
         <button v-if="modoDev && regra" class="botao botao-secundario text-sm" @click="testarSemCamera">
@@ -365,50 +365,50 @@ const unidade = computed(() => (porTempo.value ? 'segundos' : 'repetições'))
 
     <!-- Câmera, contagem regressiva e exercício -->
     <template v-if="etapa === 'camera' || etapa === 'contagem' || etapa === 'ativo'">
-      <div class="relative overflow-hidden rounded-3xl border border-linha bg-black" :class="!fluxo && etapa === 'ativo' && 'min-h-72'">
+      <div class="relative overflow-hidden rounded-[28px] bg-black text-white" :class="!fluxo && etapa === 'ativo' && 'min-h-72'">
         <video ref="video" class="block w-full" :class="camera === 'user' && '-scale-x-100'" playsinline muted />
         <canvas ref="tela" class="pointer-events-none absolute inset-0 h-full w-full" :class="camera === 'user' && '-scale-x-100'" />
 
         <div class="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
-          <span class="etiqueta bg-black/60 text-sm text-gelo backdrop-blur">{{ exercicio.nome }}</span>
-          <button class="botao !min-h-10 bg-black/60 !px-3 text-gelo backdrop-blur" title="Trocar câmera" @click="trocarCamera">
+          <span class="etiqueta bg-black/60 text-sm text-white backdrop-blur">{{ exercicio.nome }}</span>
+          <button class="botao !min-h-10 bg-black/60 !px-3 text-white backdrop-blur" title="Trocar câmera" @click="trocarCamera">
             <RefreshCw :size="18" />
           </button>
         </div>
 
         <div v-if="etapa === 'camera'" class="absolute inset-x-3 bottom-3 rounded-2xl bg-black/70 p-4 text-center backdrop-blur">
           <p class="text-lg font-semibold">{{ estado?.aviso ?? 'Carregando a IA…' }}</p>
-          <p class="text-sm text-nevoa">A contagem começa quando seu corpo inteiro aparecer.</p>
+          <p class="text-sm text-white/70">A contagem começa quando seu corpo inteiro aparecer.</p>
         </div>
 
         <div v-if="etapa === 'contagem'" class="absolute inset-0 grid place-items-center bg-black/40">
-          <span :key="contagemRegressiva" class="animate-pulo font-titulo text-[140px] font-extrabold text-brasa">{{ contagemRegressiva }}</span>
+          <span :key="contagemRegressiva" class="animate-pulo text-[140px] font-semibold text-destaque">{{ contagemRegressiva }}</span>
         </div>
 
         <template v-if="etapa === 'ativo'">
           <p
             v-if="estado?.aviso"
-            class="absolute inset-x-3 top-16 animate-surgir rounded-xl bg-falha/90 px-4 py-2 text-center font-semibold text-carvao"
+            class="absolute inset-x-3 top-16 animate-surgir rounded-xl bg-falha/90 px-4 py-2 text-center font-semibold text-white"
             role="status"
           >
             <CircleAlert :size="18" class="mr-1 inline" />{{ estado.aviso }}
           </p>
           <div class="absolute inset-x-3 bottom-3 flex items-end justify-between gap-3">
             <div class="rounded-2xl bg-black/70 px-4 py-2 backdrop-blur">
-              <p class="numero font-titulo text-6xl font-extrabold leading-none">
-                <span :key="feitas" class="inline-block animate-pulo">{{ feitas }}</span><span class="text-3xl text-nevoa">/{{ alvo }}</span>
+              <p class="numero text-6xl font-semibold leading-none">
+                <span :key="feitas" class="inline-block animate-pulo">{{ feitas }}</span><span class="text-3xl text-white/60">/{{ alvo }}</span>
               </p>
-              <p class="text-xs text-nevoa">{{ unidade }} certas</p>
+              <p class="text-xs text-white/70">{{ unidade }} certas</p>
             </div>
             <div v-if="!porTempo && estado?.rejeitadas" class="rounded-2xl bg-black/70 px-3 py-2 text-right backdrop-blur">
-              <p class="numero font-titulo text-3xl font-bold text-falha">{{ estado.rejeitadas }}</p>
-              <p class="text-xs text-nevoa">não contaram</p>
+              <p class="numero text-3xl font-semibold text-falha">{{ estado.rejeitadas }}</p>
+              <p class="text-xs text-white/70">não contaram</p>
             </div>
           </div>
           <div v-if="flash" :key="flash.chave" class="pointer-events-none absolute inset-0 grid place-items-center">
             <span
-              class="animate-pulo rounded-2xl px-5 py-3 text-center font-titulo font-extrabold shadow-xl"
-              :class="flash.tipo === 'correta' ? 'bg-acerto text-5xl text-carvao' : 'max-w-[80%] bg-falha text-2xl text-carvao'"
+              class="animate-pulo rounded-2xl px-5 py-3 text-center font-semibold shadow-xl"
+              :class="flash.tipo === 'correta' ? 'bg-acerto text-5xl text-white' : 'max-w-[80%] bg-falha text-2xl text-white'"
               style="animation-fill-mode: both; animation: pulo 420ms, surgir 1.2s reverse 0.8s forwards"
             >{{ flash.texto }}</span>
           </div>
@@ -416,9 +416,9 @@ const unidade = computed(() => (porTempo.value ? 'segundos' : 'repetições'))
       </div>
 
       <div v-if="etapa === 'ativo'" class="grid gap-3">
-        <div class="flex items-center justify-between text-sm text-nevoa">
-          <span>Se parar agora: <strong class="numero text-gelo">{{ pontosAgora - PENALIDADE_DESISTENCIA }} pts</strong></span>
-          <span>Completo: <strong class="numero text-gelo">{{ valorTotal }} pts</strong></span>
+        <div class="flex items-center justify-between text-sm text-apagado">
+          <span>Se parar agora: <strong class="numero text-tinta">{{ pontosAgora - PENALIDADE_DESISTENCIA }} pts</strong></span>
+          <span>Completo: <strong class="numero text-tinta">{{ valorTotal }} pts</strong></span>
         </div>
         <div v-if="modoDev && !fluxo" class="grid grid-cols-2 gap-2">
           <button class="botao botao-secundario" @click="simular('correta')">Simular certa</button>
@@ -430,15 +430,15 @@ const unidade = computed(() => (porTempo.value ? 'segundos' : 'repetições'))
 
     <!-- Resultado -->
     <template v-if="etapa === 'fim' && resultado">
-      <section class="grid justify-items-center gap-3 rounded-3xl border border-linha bg-grafite px-6 py-8 text-center">
+      <section class="grid justify-items-center gap-3 rounded-[28px] bg-superficie px-6 py-10 text-center">
         <AnelProgresso :valor="resultado.feitas" :maximo="resultado.alvo" :tamanho="140" :espessura="12" :cor="resultado.desistiu ? 'var(--color-falha)' : 'var(--color-acerto)'">
-          <span class="numero font-titulo text-4xl font-extrabold">{{ resultado.feitas }}/{{ resultado.alvo }}</span>
+          <span class="numero text-4xl font-semibold">{{ resultado.feitas }}/{{ resultado.alvo }}</span>
         </AnelProgresso>
-        <h1 class="text-4xl font-extrabold">{{ resultado.desistiu ? 'Exercício encerrado' : 'Etapa concluída!' }}</h1>
-        <p class="numero font-titulo text-6xl font-extrabold" :class="resultado.pontos < 0 ? 'text-falha' : 'text-brasa'">
+        <h1 class="text-4xl font-semibold">{{ resultado.desistiu ? 'Exercício encerrado' : 'Etapa concluída!' }}</h1>
+        <p class="numero text-6xl font-semibold" :class="resultado.pontos < 0 ? 'text-falha' : 'text-destaque'">
           {{ resultado.pontos > 0 ? '+' : '' }}{{ resultado.pontos }} <span class="text-2xl">pts</span>
         </p>
-        <p class="text-nevoa">
+        <p class="text-apagado">
           <template v-if="resultado.desistiu">
             Você parou antes da meta: ficou com os pontos do que fez, menos {{ PENALIDADE_DESISTENCIA }}.
           </template>
@@ -450,9 +450,9 @@ const unidade = computed(() => (porTempo.value ? 'segundos' : 'repetições'))
     </template>
 
     <JanelaDialogo v-if="pedindoParada" titulo="Parar o exercício?" @fechar="pedindoParada = false">
-      <p class="text-nevoa">
-        Você fez <strong class="numero text-gelo">{{ feitas }} de {{ alvo }}</strong>.
-        Se parar agora, fica com <strong class="numero text-gelo">{{ pontosAgora - PENALIDADE_DESISTENCIA }} pontos</strong>
+      <p class="text-apagado">
+        Você fez <strong class="numero text-tinta">{{ feitas }} de {{ alvo }}</strong>.
+        Se parar agora, fica com <strong class="numero text-tinta">{{ pontosAgora - PENALIDADE_DESISTENCIA }} pontos</strong>
         ({{ pontosAgora }} do que fez, menos {{ PENALIDADE_DESISTENCIA }} pela desistência). Não dá para refazer hoje.
       </p>
       <div class="mt-5 grid gap-2 sm:grid-cols-2">

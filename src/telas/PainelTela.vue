@@ -109,23 +109,23 @@ async function reiniciar() {
 <template>
   <div v-if="desafio" class="grid gap-6">
     <header>
-      <p class="text-sm font-semibold text-brasa">Painel do personal</p>
-      <h1 class="text-5xl font-extrabold">Olá, {{ usuarioAtual?.nome.split(' ')[0] }}</h1>
+      <p class="text-sm font-semibold text-destaque">Painel do personal</p>
+      <h1 class="text-5xl font-semibold">Olá, {{ usuarioAtual?.nome.split(' ')[0] }}</h1>
     </header>
 
     <section class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-      <div class="cartao !p-3"><p class="numero font-titulo text-4xl font-bold">{{ alunos.length }}</p><p class="text-xs text-nevoa">alunos</p></div>
-      <div class="cartao !p-3"><p class="numero font-titulo text-4xl font-bold">{{ fizeramHoje }}</p><p class="text-xs text-nevoa">treinaram hoje</p></div>
-      <div class="cartao !p-3"><p class="numero font-titulo text-4xl font-bold text-acerto">{{ completaramHoje }}</p><p class="text-xs text-nevoa">completaram o desafio</p></div>
-      <div class="cartao !p-3"><p class="numero font-titulo text-4xl font-bold text-brasa">{{ pontosHoje }}</p><p class="text-xs text-nevoa">pontos hoje</p></div>
+      <div class="cartao !p-3"><p class="numero text-4xl font-semibold">{{ alunos.length }}</p><p class="text-xs text-apagado">alunos</p></div>
+      <div class="cartao !p-3"><p class="numero text-4xl font-semibold">{{ fizeramHoje }}</p><p class="text-xs text-apagado">treinaram hoje</p></div>
+      <div class="cartao !p-3"><p class="numero text-4xl font-semibold text-acerto">{{ completaramHoje }}</p><p class="text-xs text-apagado">completaram o desafio</p></div>
+      <div class="cartao !p-3"><p class="numero text-4xl font-semibold text-destaque">{{ pontosHoje }}</p><p class="text-xs text-apagado">pontos hoje</p></div>
     </section>
 
     <!-- Desafio do dia -->
     <section class="cartao grid gap-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 class="text-3xl font-bold">Desafio de hoje</h2>
-          <p class="text-sm text-nevoa">{{ desafio.origem === 'sorteio' ? 'Sorteado automaticamente' : 'Ajustado por você' }}. Igual para todos os alunos.</p>
+          <h2 class="text-3xl font-semibold">Desafio de hoje</h2>
+          <p class="text-sm text-apagado">{{ desafio.origem === 'sorteio' ? 'Sorteado automaticamente' : 'Ajustado por você' }}. Igual para todos os alunos.</p>
         </div>
         <div class="flex gap-2">
           <button class="botao botao-secundario !px-3 text-sm" :disabled="desafio.travado" @click="sortear"><Shuffle :size="16" /> Sortear de novo</button>
@@ -136,27 +136,27 @@ async function reiniciar() {
       </div>
       <ol class="grid gap-2">
         <li v-for="(item, i) in desafio.itens" :key="i" class="flex items-center gap-3">
-          <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-chumbo font-titulo font-bold">{{ i + 1 }}</span>
+          <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-cinza font-semibold">{{ i + 1 }}</span>
           <select class="campo" :value="item.exercicioId" :disabled="desafio.travado" :aria-label="`Exercício ${i + 1}`" @change="trocar(i, $event)">
             <option v-for="e in comIa" :key="e.id" :value="e.id">{{ e.nome }} · {{ NOME_DIFICULDADE[e.dificuldade] }}</option>
           </select>
         </li>
       </ol>
-      <p class="text-xs text-nevoa">Só aparecem os exercícios que a câmera já sabe avaliar. Travar impede que o desafio mude.</p>
+      <p class="text-xs text-apagado">Só aparecem os exercícios que a câmera já sabe avaliar. Travar impede que o desafio mude.</p>
     </section>
 
     <!-- Alunos -->
     <section class="cartao grid gap-4">
-      <h2 class="text-3xl font-bold">Alunos</h2>
+      <h2 class="text-3xl font-semibold">Alunos</h2>
       <ul class="grid divide-y divide-linha">
-        <li v-for="a in resumoAlunos" :key="a.usuario.id" class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 py-3">
+        <li v-for="a in resumoAlunos" :key="a.usuario.id" class="grid items-center gap-x-3 gap-y-2 py-3 sm:grid-cols-[minmax(0,1fr)_auto]">
           <div>
             <p class="font-semibold">
               {{ a.usuario.nome }}
-              <span v-if="a.usuario.apelido" class="text-sm text-nevoa">({{ nomePublico(a.usuario) }})</span>
+              <span v-if="a.usuario.apelido" class="text-sm text-apagado">({{ nomePublico(a.usuario) }})</span>
               <span v-if="a.usuario.pendente" class="etiqueta ml-1 bg-ouro/15 text-ouro"><Mail :size="12" /> convidado</span>
             </p>
-            <p class="text-sm text-nevoa">
+            <p class="text-sm text-apagado">
               <span v-if="a.completo" class="text-acerto"><Check :size="14" class="inline" /> completou hoje</span>
               <span v-else-if="a.hoje.length">{{ a.hoje.length }}/{{ desafio.itens.length }} hoje</span>
               <span v-else>não treinou hoje</span>
@@ -172,8 +172,8 @@ async function reiniciar() {
         </li>
       </ul>
 
-      <form class="grid gap-3 rounded-xl border border-dashed border-linha p-4" @submit.prevent="convidar">
-        <h3 class="flex items-center gap-2 text-xl font-bold"><UserPlus :size="20" class="text-brasa" /> Convidar aluno</h3>
+      <form class="grid gap-3 rounded-cartao bg-fundo p-4" @submit.prevent="convidar">
+        <h3 class="flex items-center gap-2 text-xl font-semibold"><UserPlus :size="20" class="text-destaque" /> Convidar aluno</h3>
         <div class="grid gap-3 sm:grid-cols-3">
           <div><label class="rotulo" for="nome">Nome</label><input id="nome" v-model="novo.nome" class="campo" required /></div>
           <div><label class="rotulo" for="novo-email">E-mail</label><input id="novo-email" v-model="novo.email" type="email" class="campo" required /></div>
@@ -185,15 +185,15 @@ async function reiniciar() {
           </div>
         </div>
         <button class="botao botao-principal sm:w-fit" type="submit">Convidar</button>
-        <p v-if="avisoConvite" class="text-sm text-nevoa" role="status">{{ avisoConvite }}</p>
+        <p v-if="avisoConvite" class="text-sm text-apagado" role="status">{{ avisoConvite }}</p>
       </form>
     </section>
 
     <!-- Exercícios -->
     <section class="cartao grid gap-4">
       <div>
-        <h2 class="text-3xl font-bold">Exercícios e pontos</h2>
-        <p class="text-sm text-nevoa">
+        <h2 class="text-3xl font-semibold">Exercícios e pontos</h2>
+        <p class="text-sm text-apagado">
           Completo vale {{ VALOR_COMPLETO.facil }} (fácil), {{ VALOR_COMPLETO.medio }} (médio) ou {{ VALOR_COMPLETO.dificil }} (difícil).
           Metade feita vale um quarto.
         </p>
@@ -202,9 +202,9 @@ async function reiniciar() {
         <li v-for="e in catalogo" :key="e.id" class="flex flex-wrap items-center gap-3 py-2.5">
           <div class="min-w-40 flex-1">
             <p class="font-semibold">{{ e.nome }}</p>
-            <p class="text-xs text-nevoa">
+            <p class="text-xs text-apagado">
               {{ NOME_GRUPO[e.grupo] }} ·
-              <span :class="e.iaDisponivel ? 'text-acerto' : 'text-nevoa'">{{ e.iaDisponivel ? 'câmera pronta' : 'câmera em breve' }}</span>
+              <span :class="e.iaDisponivel ? 'text-acerto' : 'text-apagado'">{{ e.iaDisponivel ? 'câmera pronta' : 'câmera em breve' }}</span>
             </p>
           </div>
           <select class="campo !w-auto" :value="dificuldades[e.id] ?? e.dificuldade" :aria-label="`Dificuldade de ${e.nome}`" @change="mudarDificuldade(e, $event)">
@@ -216,22 +216,22 @@ async function reiniciar() {
 
     <!-- Prêmios -->
     <section class="cartao grid gap-3">
-      <h2 class="text-3xl font-bold">Prêmios do ranking</h2>
-      <p class="text-sm text-nevoa">Ainda em aberto. O que você escrever aqui aparece no topo do ranking para os alunos.</p>
+      <h2 class="text-3xl font-semibold">Prêmios do ranking</h2>
+      <p class="text-sm text-apagado">Ainda em aberto. O que você escrever aqui aparece no topo do ranking para os alunos.</p>
       <textarea v-model="premios" class="campo min-h-24 py-2" placeholder="Ex.: o 1º lugar do mês ganha uma aula extra." />
       <button class="botao botao-principal sm:w-fit" @click="salvarPremios">
         <Check v-if="premiosSalvos" :size="18" />{{ premiosSalvos ? 'Salvo' : 'Salvar' }}
       </button>
     </section>
 
-    <section class="cartao grid gap-3 border-dashed">
-      <h2 class="text-2xl font-bold">Modo demonstração</h2>
-      <p class="text-sm text-nevoa">Os alunos e resultados atuais são de exemplo e ficam só neste navegador.</p>
+    <section class="cartao grid gap-3">
+      <h2 class="text-2xl font-semibold">Modo demonstração</h2>
+      <p class="text-sm text-apagado">Os alunos e resultados atuais são de exemplo e ficam só neste navegador.</p>
       <button class="botao botao-secundario sm:w-fit" @click="confirmandoReinicio = true"><RotateCcw :size="16" /> Recomeçar dados de exemplo</button>
     </section>
 
     <JanelaDialogo v-if="removendo" titulo="Remover aluno?" @fechar="removendo = null">
-      <p class="text-nevoa">{{ removendo.nome }} perde o acesso ao Desafio ES. Os resultados já registrados continuam no histórico.</p>
+      <p class="text-apagado">{{ removendo.nome }} perde o acesso ao Desafio ES. Os resultados já registrados continuam no histórico.</p>
       <div class="mt-5 grid gap-2 sm:grid-cols-2">
         <button class="botao botao-secundario" @click="removendo = null">Cancelar</button>
         <button class="botao botao-perigo" @click="confirmarRemocao">Remover</button>
@@ -239,7 +239,7 @@ async function reiniciar() {
     </JanelaDialogo>
 
     <JanelaDialogo v-if="confirmandoReinicio" titulo="Recomeçar a demonstração?" @fechar="confirmandoReinicio = false">
-      <p class="text-nevoa">Apaga tudo o que foi feito neste navegador e volta aos dados de exemplo.</p>
+      <p class="text-apagado">Apaga tudo o que foi feito neste navegador e volta aos dados de exemplo.</p>
       <div class="mt-5 grid gap-2 sm:grid-cols-2">
         <button class="botao botao-secundario" @click="confirmandoReinicio = false">Cancelar</button>
         <button class="botao botao-perigo" @click="reiniciar">Recomeçar</button>

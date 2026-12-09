@@ -27,11 +27,11 @@ function encerrar() {
   <div class="mx-auto flex min-h-dvh max-w-3xl flex-col">
     <header
       v-if="mostrarNavegacao"
-      class="sticky top-0 z-20 flex items-center justify-between border-b border-linha/60 bg-carvao/90 px-4 pb-3 pt-[max(12px,env(safe-area-inset-top))] backdrop-blur"
+      class="sticky top-0 z-20 flex items-center justify-between border-b border-black/5 bg-fundo/75 px-4 pb-2.5 pt-[max(10px,env(safe-area-inset-top))] backdrop-blur-xl backdrop-saturate-150"
     >
       <MarcaES tamanho="pequeno" />
       <div class="flex items-center gap-3">
-        <span class="hidden text-sm text-nevoa sm:inline">{{ usuario?.nome }}</span>
+        <span class="hidden text-sm text-apagado sm:inline">{{ usuario?.nome }}</span>
         <button class="botao botao-secundario !min-h-10 !px-3" title="Sair" @click="encerrar">
           <LogOut :size="18" />
           <span class="sr-only sm:not-sr-only">Sair</span>
@@ -39,7 +39,7 @@ function encerrar() {
       </div>
     </header>
 
-    <main class="flex-1 px-4 pb-28 pt-5" :class="{ '!pb-8': !mostrarNavegacao }">
+    <main class="flex-1 px-4 pb-28 pt-6 sm:px-6" :class="{ '!pb-8': !mostrarNavegacao }">
       <RouterView v-slot="{ Component }">
         <Transition name="tela" mode="out-in">
           <component :is="Component" v-if="usuario || rota.meta.publica" :key="rota.path" />
@@ -49,7 +49,7 @@ function encerrar() {
 
     <nav
       v-if="mostrarNavegacao"
-      class="fixed inset-x-0 bottom-0 z-20 border-t border-linha bg-grafite/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
+      class="fixed inset-x-0 bottom-0 z-20 border-t border-black/5 bg-superficie/75 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl backdrop-saturate-150"
       aria-label="Navegação principal"
     >
       <div class="mx-auto flex max-w-3xl">
@@ -57,9 +57,9 @@ function encerrar() {
           v-for="item in itens"
           :key="item.nome"
           :to="{ name: item.nome }"
-          class="flex min-h-16 flex-1 flex-col items-center justify-center gap-1 text-xs font-medium text-nevoa transition"
-          active-class="!text-brasa"
-          exact-active-class="!text-brasa"
+          class="flex min-h-16 flex-1 flex-col items-center justify-center gap-1 text-xs font-medium text-apagado transition"
+          active-class="!text-destaque"
+          exact-active-class="!text-destaque"
         >
           <component :is="item.icone" :size="22" />
           {{ item.rotulo }}

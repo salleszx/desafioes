@@ -89,22 +89,22 @@ const temBoneco = computed(() => ['agachamento', 'flexao', 'prancha', 'polichine
 </script>
 
 <template>
-  <section class="cartao overflow-hidden !p-0">
-    <div class="relative bg-[radial-gradient(circle_at_50%_30%,rgba(255,90,31,.16),transparent_65%)]">
+  <section class="overflow-hidden rounded-[28px] bg-escuro text-white">
+    <div class="relative pt-4">
       <svg v-if="temBoneco" viewBox="0 0 200 160" class="mx-auto block h-56 w-full max-w-md" role="img" :aria-label="`Demonstração do movimento: ${exercicio.nome}`">
-        <line x1="10" y1="150" x2="190" y2="150" stroke="var(--color-linha)" stroke-width="2" />
-        <g stroke="var(--color-brasa)" stroke-width="6" stroke-linecap="round">
+        <line x1="10" y1="150" x2="190" y2="150" stroke="rgba(255,255,255,0.18)" stroke-width="2" />
+        <g stroke="var(--color-destaque-claro)" stroke-width="6" stroke-linecap="round">
           <line v-for="(l, i) in figura.linhas" :key="i" :x1="l[0][0]" :y1="l[0][1]" :x2="l[1][0]" :y2="l[1][1]" />
         </g>
-        <circle :cx="figura.cabeca[0]" :cy="figura.cabeca[1]" r="10" fill="var(--color-gelo)" />
-        <circle v-for="(j, i) in figura.juntas" :key="`j${i}`" :cx="j[0]" :cy="j[1]" r="3.5" fill="var(--color-gelo)" />
-        <text v-if="figura.rotulo" :x="figura.rotulo.em[0]" :y="figura.rotulo.em[1]" fill="var(--color-acerto)" font-size="9" font-weight="600">
+        <circle :cx="figura.cabeca[0]" :cy="figura.cabeca[1]" r="10" fill="#ffffff" />
+        <circle v-for="(j, i) in figura.juntas" :key="`j${i}`" :cx="j[0]" :cy="j[1]" r="3.5" fill="#ffffff" />
+        <text v-if="figura.rotulo" :x="figura.rotulo.em[0]" :y="figura.rotulo.em[1]" fill="#5ee08f" font-size="9" font-weight="600">
           {{ figura.rotulo.texto }}
         </text>
       </svg>
-      <p v-else class="p-8 text-center text-nevoa">Demonstração em breve</p>
+      <p v-else class="p-8 text-center text-white/60">Demonstração em breve</p>
     </div>
-    <p class="border-t border-linha px-4 py-2 text-xs text-nevoa">
+    <p class="px-5 pb-4 pt-1 text-center text-xs text-white/55">
       Visão {{ exercicio.camera === 'lado' ? 'de lado' : 'de frente' }}. O boneco 3D, que pode girar e desacelerar, entra na próxima etapa.
     </p>
   </section>

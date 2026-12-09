@@ -17,9 +17,9 @@ onUnmounted(() => document.removeEventListener('keydown', tecla))
 
 <template>
   <Teleport to="body">
-    <div class="fixed inset-0 z-50 grid place-items-end bg-black/70 p-3 backdrop-blur-sm sm:place-items-center" @click.self="emit('fechar')">
+    <div class="fixed inset-0 z-50 grid place-items-end bg-black/40 p-3 backdrop-blur-sm sm:place-items-center" @click.self="emit('fechar')">
       <div ref="caixa" role="dialog" aria-modal="true" :aria-label="titulo" class="cartao w-full max-w-md animate-surgir !p-6 shadow-2xl">
-        <h2 class="mb-2 text-3xl font-bold">{{ titulo }}</h2>
+        <h2 class="mb-2 text-[28px]">{{ titulo }}</h2>
         <slot />
       </div>
     </div>

@@ -31,6 +31,12 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## awesome-design-md
+
+O guia visual (`DESIGN.md` e `src/style.css`) foi inspirado na análise de design da Apple do repositório
+[VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) (MIT License, Copyright (c) 2026 VoltAgent).
+Nenhum arquivo desse repositório foi copiado; Apple é marca da Apple Inc., sem relação com o Desafio ES.
+
 ## MediaPipe
 
 A detecção dos pontos do corpo usa o [MediaPipe Pose Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker)
