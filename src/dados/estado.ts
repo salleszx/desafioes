@@ -2,7 +2,7 @@ import { ref } from 'vue'
 import { hoje } from '../dominio/datas'
 import { TOLERANCIA_SAIDA_MS } from '../dominio/pontuacao'
 import type { Usuario } from '../dominio/tipos'
-import { semearDemonstracao } from './demonstracao'
+import { semearDemonstracao, USUARIOS_AUTORIZADOS } from './demonstracao'
 import { RepositorioLocal } from './repositorio'
 import { Servicos } from './servicos'
 
@@ -26,6 +26,10 @@ function escrever(chave: string, valor: string | null) {
 /** Prepara os dados (exemplo na primeira visita), restaura o login e fecha exercícios abandonados. */
 export async function iniciar() {
   if (repo.vazio) await semearDemonstracao(servicos)
+  const existentes = await repo.listarUsuarios()
+  for (const u of USUARIOS_AUTORIZADOS) {
+    if (!existentes.some((x) => x.email.toLowerCase() === u.email.toLowerCase())) await repo.salvarUsuario(u)
+  }
   const id = ler(CHAVE_USUARIO)
   if (id) usuarioAtual.value = (await repo.listarUsuarios()).find((u) => u.id === id) ?? null
   await encerrarExercicioAbandonado()

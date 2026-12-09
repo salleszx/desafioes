@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { Check, Lock, LockOpen, Mail, RotateCcw, Shuffle, Trash2, UserPlus } from 'lucide-vue-next'
 import JanelaDialogo from '../componentes/JanelaDialogo.vue'
-import { hoje, recomecarDemonstracao, servicos } from '../dados/estado'
+import { hoje, recomecarDemonstracao, servicos, usuarioAtual } from '../dados/estado'
 import { inicioDaSemana } from '../dominio/datas'
 import { VALOR_COMPLETO } from '../dominio/pontuacao'
 import { desafioCompleto, nomePublico } from '../dominio/ranking'
@@ -110,7 +110,7 @@ async function reiniciar() {
   <div v-if="desafio" class="grid gap-6">
     <header>
       <p class="text-sm font-semibold text-brasa">Painel do personal</p>
-      <h1 class="text-5xl font-extrabold">Olá, Eder</h1>
+      <h1 class="text-5xl font-extrabold">Olá, {{ usuarioAtual?.nome.split(' ')[0] }}</h1>
     </header>
 
     <section class="grid grid-cols-2 gap-3 sm:grid-cols-4">

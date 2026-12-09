@@ -17,6 +17,14 @@ export const USUARIOS_DEMONSTRACAO: Usuario[] = [
   { id: 'gustavo', nome: 'Gustavo Pires', email: 'gustavo@exemplo.com', papel: 'aluno', nivel: 'intermediario' },
 ]
 
+/**
+ * Pessoas que sempre podem entrar, mesmo em navegadores que já tinham os dados de exemplo.
+ * Felipe é o responsável pelo site e entra como administrador, igual ao Eder.
+ */
+export const USUARIOS_AUTORIZADOS: Usuario[] = [
+  { id: 'felipe', nome: 'Felipe Costa Sales', email: 'felipecostasales7@gmail.com', papel: 'admin', nivel: 'intermediario' },
+]
+
 /** Quanto cada aluno de exemplo costuma completar (1 = sempre tudo). */
 const DEDICACAO: Record<string, number> = { ana: 0.95, bruno: 0.85, carla: 0.7, diego: 0.6, fernanda: 0.8, gustavo: 0.45 }
 
@@ -29,7 +37,7 @@ function aleatorio(semente: number) {
 }
 
 export async function semearDemonstracao(servicos: Servicos) {
-  for (const u of USUARIOS_DEMONSTRACAO) await servicos.repo.salvarUsuario(u)
+  for (const u of [...USUARIOS_DEMONSTRACAO, ...USUARIOS_AUTORIZADOS]) await servicos.repo.salvarUsuario(u)
   const sorte = aleatorio(42)
   const dataHoje = hoje()
   for (let d = 6; d >= 1; d--) {

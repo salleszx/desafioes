@@ -87,7 +87,7 @@ async function entrarComEmail() {
             </span>
             <span>
               <span class="block font-semibold">{{ u.nome }}</span>
-              <span class="text-sm text-nevoa">{{ u.papel === 'admin' ? 'Personal, administrador' : NOME_NIVEL[u.nivel] }}</span>
+              <span class="text-sm text-nevoa">{{ u.papel === 'admin' ? 'Administrador' : NOME_NIVEL[u.nivel] }}</span>
             </span>
           </span>
           <Crown v-if="u.papel === 'admin'" :size="18" class="text-ouro" />
