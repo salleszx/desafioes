@@ -2,7 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { encerrarExercicioAbandonado, usuarioAtual } from './dados/estado'
 
 export const router = createRouter({
-  history: createWebHistory(),
+  history: createWebHistory(import.meta.env.BASE_URL),
   scrollBehavior: () => ({ top: 0 }),
   routes: [
     { path: '/entrar', name: 'entrar', component: () => import('./telas/EntrarTela.vue'), meta: { publica: true } },

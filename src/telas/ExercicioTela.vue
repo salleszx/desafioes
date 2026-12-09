@@ -20,7 +20,8 @@ const props = defineProps<{ id: string }>()
 const router = useRouter()
 const usuario = usuarioAtual.value!
 const data = hoje()
-const modoDev = import.meta.env.DEV
+// Botões para simular repetições sem câmera: em desenvolvimento e na versão de teste publicada.
+const modoDev = import.meta.env.DEV || import.meta.env.VITE_MODO_TESTE === '1'
 
 type Etapa = 'carregando' | 'preparo' | 'camera' | 'contagem' | 'ativo' | 'fim'
 const etapa = ref<Etapa>('carregando')
@@ -357,7 +358,7 @@ const unidade = computed(() => (porTempo.value ? 'segundos' : 'repetições'))
           <Camera :size="20" /> Ligar câmera e começar
         </button>
         <button v-if="modoDev && regra" class="botao botao-secundario text-sm" @click="testarSemCamera">
-          Testar sem câmera (só em desenvolvimento)
+          Testar sem câmera (só na versão de teste)
         </button>
       </div>
     </template>
