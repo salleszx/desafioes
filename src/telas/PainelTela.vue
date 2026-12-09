@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { Check, Lock, LockOpen, Mail, RotateCcw, Shuffle, Trash2, UserPlus } from 'lucide-vue-next'
+import { BellRing, Check, Lock, LockOpen, Mail, MessageSquareQuote, RotateCcw, Shuffle, Trash2, UserPlus } from 'lucide-vue-next'
 import JanelaDialogo from '../componentes/JanelaDialogo.vue'
 import { hoje, recomecarDemonstracao, servicos, usuarioAtual } from '../dados/estado'
-import { inicioDaSemana } from '../dominio/datas'
+import { DIAS_PARA_AVISO, diasSemTreinar, ultimoTreino } from '../dominio/acompanhamento'
+import { dataPorExtenso, inicioDaSemana } from '../dominio/datas'
 import { VALOR_COMPLETO } from '../dominio/pontuacao'
 import { desafioCompleto, nomePublico } from '../dominio/ranking'
 import type { Desafio, Dificuldade, Exercicio, Nivel, Resultado, Usuario } from '../dominio/tipos'
@@ -17,6 +18,8 @@ const resultados = ref<Resultado[]>([])
 const dificuldades = ref<Record<string, Dificuldade>>({})
 const premios = ref('')
 const premiosSalvos = ref(false)
+const recado = ref('')
+const recadoSalvo = ref(false)
 const novo = ref({ nome: '', email: '', nivel: 'intermediario' as Nivel })
 const avisoConvite = ref('')
 const removendo = ref<Usuario | null>(null)
@@ -32,6 +35,7 @@ async function carregar() {
   resultados.value = rs
   dificuldades.value = cfg.dificuldades
   premios.value = cfg.premios
+  recado.value = cfg.recado?.semana === inicioDaSemana(data) ? cfg.recado.texto : ''
 }
 onMounted(carregar)
 
@@ -45,6 +49,8 @@ const resumoAlunos = computed(() =>
       hoje: meus.filter((r) => r.data === data),
       completo: desafio.value ? desafioCompleto(desafio.value, resultados.value, u.id) : false,
       pontosSemana: meus.filter((r) => r.data >= semana).reduce((s, r) => s + r.pontos, 0),
+      diasParado: diasSemTreinar(resultados.value, u.id, data),
+      ultimo: ultimoTreino(resultados.value, u.id, data),
     }
   }),
 )
@@ -92,6 +98,21 @@ async function mudarDificuldade(e: Exercicio, evento: Event) {
   await carregar()
 }
 
+// Alunos que ficaram 2 dias ou mais sem treinar (ou que nunca treinaram), do mais parado para o menos.
+const precisamAtencao = computed(() =>
+  resumoAlunos.value
+    .filter((a) => !a.usuario.pendente && (a.diasParado === null || a.diasParado >= DIAS_PARA_AVISO))
+    .sort((a, b) => (b.diasParado ?? 999) - (a.diasParado ?? 999)),
+)
+
+async function salvarRecado() {
+  const cfg = await servicos.repo.obterConfiguracao()
+  const texto = recado.value.trim()
+  await servicos.repo.salvarConfiguracao({ ...cfg, recado: texto ? { texto, semana: inicioDaSemana(data) } : undefined })
+  recadoSalvo.value = true
+  setTimeout(() => (recadoSalvo.value = false), 2500)
+}
+
 async function salvarPremios() {
   const cfg = await servicos.repo.obterConfiguracao()
   await servicos.repo.salvarConfiguracao({ ...cfg, premios: premios.value })
@@ -118,6 +139,38 @@ async function reiniciar() {
       <div class="cartao !p-3"><p class="numero text-4xl font-semibold">{{ fizeramHoje }}</p><p class="text-xs text-apagado">treinaram hoje</p></div>
       <div class="cartao !p-3"><p class="numero text-4xl font-semibold text-acerto">{{ completaramHoje }}</p><p class="text-xs text-apagado">completaram o desafio</p></div>
       <div class="cartao !p-3"><p class="numero text-4xl font-semibold text-destaque">{{ pontosHoje }}</p><p class="text-xs text-apagado">pontos hoje</p></div>
+    </section>
+
+    <!-- Avisos -->
+    <section class="cartao grid gap-3" :class="precisamAtencao.length > 0 ? 'bg-destaque/5' : ''">
+      <h2 class="flex items-center gap-2 text-3xl"><BellRing :size="24" class="text-destaque" /> Precisam de atenção</h2>
+      <p v-if="!precisamAtencao.length" class="text-apagado">Todos os alunos treinaram nos últimos {{ DIAS_PARA_AVISO }} dias.</p>
+      <template v-else>
+        <p class="text-sm text-apagado">Alunos com {{ DIAS_PARA_AVISO }} dias ou mais sem treinar. Eles também veem um aviso ao entrar no site.</p>
+        <ul class="grid divide-y divide-linha">
+          <li v-for="a in precisamAtencao" :key="a.usuario.id" class="flex items-center justify-between gap-3 py-2.5">
+            <div class="min-w-0">
+              <p class="font-medium">{{ a.usuario.nome }}</p>
+              <p class="text-sm text-apagado">
+                {{ a.ultimo ? `Último treino: ${dataPorExtenso(a.ultimo)}` : 'Ainda não treinou' }}
+              </p>
+            </div>
+            <span class="etiqueta shrink-0 bg-falha/10 text-falha">
+              {{ a.diasParado === null ? 'nunca' : `${a.diasParado} dias` }}
+            </span>
+          </li>
+        </ul>
+      </template>
+    </section>
+
+    <!-- Recado -->
+    <section class="cartao grid gap-3">
+      <h2 class="flex items-center gap-2 text-3xl"><MessageSquareQuote :size="24" class="text-destaque" /> Recado da semana</h2>
+      <p class="text-sm text-apagado">Aparece na tela inicial de todos os alunos até domingo. Na segunda-feira some, para você escrever um novo.</p>
+      <textarea v-model="recado" class="campo min-h-24 py-2" maxlength="400" placeholder="Ex.: Semana de foco no agachamento. Desçam devagar e com o peito aberto!" />
+      <button class="botao botao-principal sm:w-fit" @click="salvarRecado">
+        <Check v-if="recadoSalvo" :size="18" />{{ recadoSalvo ? 'Salvo' : 'Publicar recado' }}
+      </button>
     </section>
 
     <!-- Desafio do dia -->

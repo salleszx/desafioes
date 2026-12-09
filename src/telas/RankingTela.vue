@@ -3,9 +3,12 @@ import { computed, onMounted, ref } from 'vue'
 import { Crown, Gift } from 'lucide-vue-next'
 import { hoje, servicos, usuarioAtual } from '../dados/estado'
 import { montarRanking, nomePublico, type LinhaRanking, type Periodo } from '../dominio/ranking'
-import type { Desafio, Resultado, Usuario } from '../dominio/tipos'
+import type { Desafio, Nivel, Resultado, Usuario } from '../dominio/tipos'
+import { NOME_NIVEL } from '../dominio/tipos'
 
 const periodo = ref<Periodo>('semana')
+// Turma = alunos do mesmo nível. O aluno começa vendo a própria turma; o Eder, todos.
+const turma = ref<Nivel | 'todos'>(usuarioAtual.value?.papel === 'aluno' ? usuarioAtual.value.nivel : 'todos')
 const alunos = ref<Usuario[]>([])
 const resultados = ref<Resultado[]>([])
 const desafios = ref<Desafio[]>([])
@@ -23,7 +26,12 @@ onMounted(async () => {
   carregado.value = true
 })
 
-const linhas = computed<LinhaRanking[]>(() => montarRanking(alunos.value, resultados.value, desafios.value, periodo.value, hoje()))
+const daTurma = computed(() => (turma.value === 'todos' ? alunos.value : alunos.value.filter((a) => a.nivel === turma.value)))
+const linhas = computed<LinhaRanking[]>(() => montarRanking(daTurma.value, resultados.value, desafios.value, periodo.value, hoje()))
+const turmas = computed<{ id: Nivel | 'todos'; rotulo: string }[]>(() => [
+  { id: 'todos', rotulo: 'Todos' },
+  ...(Object.keys(NOME_NIVEL) as Nivel[]).map((n) => ({ id: n, rotulo: NOME_NIVEL[n] })),
+])
 const podio = computed(() => linhas.value.slice(0, 3))
 const ordemPodio = computed(() => [podio.value[1], podio.value[0], podio.value[2]].filter(Boolean))
 const souEu = (l: LinhaRanking) => l.usuario.id === usuarioAtual.value?.id
@@ -53,6 +61,23 @@ const periodos: { id: Periodo; rotulo: string }[] = [
         >{{ p.rotulo }}</button>
       </div>
     </header>
+
+    <div class="-mt-2 grid gap-2">
+      <p class="text-sm text-apagado">
+        Turmas reúnem alunos do mesmo nível. Cada um tem a meta do seu nível, então os pontos comparam o esforço, não a idade.
+      </p>
+      <div class="flex flex-wrap gap-2" role="tablist" aria-label="Turma">
+        <button
+          v-for="t in turmas"
+          :key="t.id"
+          role="tab"
+          :aria-selected="turma === t.id"
+          class="min-h-9 rounded-full px-4 text-sm font-medium transition"
+          :class="turma === t.id ? 'bg-tinta text-white' : 'bg-superficie text-apagado hover:text-tinta'"
+          @click="turma = t.id"
+        >{{ t.rotulo }}<span v-if="t.id !== 'todos' && t.id === usuarioAtual?.nivel && usuarioAtual?.papel === 'aluno'"> (sua)</span></button>
+      </div>
+    </div>
 
     <section v-if="premios.trim()" class="cartao flex gap-3 border-ouro/40 bg-ouro/5">
       <Gift :size="24" class="shrink-0 text-ouro" />
@@ -92,6 +117,6 @@ const periodos: { id: Periodo; rotulo: string }[] = [
         <span class="numero text-2xl font-semibold">{{ l.pontos }}</span>
       </li>
     </ol>
-    <p v-if="!linhas.length" class="cartao text-apagado">Nenhum aluno no ranking ainda.</p>
+    <p v-if="!linhas.length" class="cartao text-apagado">Nenhum aluno nesta turma ainda.</p>
   </div>
 </template>

@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { Check, ChevronRight, Flame, Lock, Timer, Trophy, X } from 'lucide-vue-next'
+import { Check, ChevronRight, HeartHandshake, Lock, MessageSquareQuote, Timer, Trophy, X } from 'lucide-vue-next'
 import AnelProgresso from '../componentes/AnelProgresso.vue'
+import ChamaSequencia from '../componentes/ChamaSequencia.vue'
+import { diasSemTreinar, melhorSequencia, precisaDeAviso } from '../dominio/acompanhamento'
 import { hoje, servicos, usuarioAtual } from '../dados/estado'
-import { dataPorExtenso } from '../dominio/datas'
+import { dataPorExtenso, inicioDaSemana } from '../dominio/datas'
 import { alvoParaNivel, calcularPontos } from '../dominio/pontuacao'
-import { montarRanking, sequenciaDeDias } from '../dominio/ranking'
+import { desafioCompleto, montarRanking, sequenciaDeDias } from '../dominio/ranking'
 import type { Desafio, Exercicio, Resultado } from '../dominio/tipos'
-import { NOME_DIFICULDADE, NOME_GRUPO } from '../dominio/tipos'
+import { NOME_DIFICULDADE, NOME_GRUPO, NOME_NIVEL } from '../dominio/tipos'
 
 const usuario = usuarioAtual
 const data = hoje()
@@ -17,6 +19,11 @@ const resultados = ref<Resultado[]>([])
 const posicaoSemana = ref<number | null>(null)
 const pontosSemana = ref(0)
 const sequencia = ref(0)
+const recorde = ref(0)
+const completoHoje = ref(false)
+const diasParado = ref<number | null>(null)
+const mostrarAviso = ref(false)
+const recado = ref('')
 
 onMounted(async () => {
   const u = usuario.value!
@@ -31,7 +38,15 @@ onMounted(async () => {
   catalogo.value = cat
   resultados.value = res.filter((r) => r.usuarioId === u.id)
   sequencia.value = sequenciaDeDias(desafios, res, u.id, data)
-  const linha = montarRanking(usuarios.filter((x) => x.papel === 'aluno'), res, desafios, 'semana', data).find((l) => l.usuario.id === u.id)
+  recorde.value = melhorSequencia(desafios, res, u.id, data)
+  completoHoje.value = desafioCompleto(d, res, u.id)
+  diasParado.value = diasSemTreinar(res, u.id, data)
+  mostrarAviso.value = u.papel === 'aluno' && precisaDeAviso(res, u.id, data)
+  const cfg = await servicos.repo.obterConfiguracao()
+  recado.value = cfg.recado?.semana === inicioDaSemana(data) ? cfg.recado.texto.trim() : ''
+  // Posição na turma: só entre alunos do mesmo nível.
+  const turma = usuarios.filter((x) => x.papel === 'aluno' && !x.pendente && x.nivel === u.nivel)
+  const linha = montarRanking(turma, res, desafios, 'semana', data).find((l) => l.usuario.id === u.id)
   posicaoSemana.value = linha?.posicao ?? null
   pontosSemana.value = linha?.pontos ?? resultados.value.filter((r) => r.data >= data).reduce((s, r) => s + r.pontos, 0)
 })
@@ -62,6 +77,7 @@ function unidade(e: Exercicio, n: number) {
       <p class="mt-3 text-xl text-white/80 sm:text-2xl">
         {{ itens.length }} exercícios. Até <span class="numero">{{ maximoHoje }}</span> pontos.
       </p>
+      <p class="mt-1 text-sm text-white/60">Metas do nível {{ NOME_NIVEL[usuario!.nivel] }}</p>
       <div class="mt-7 grid justify-items-center gap-5">
         <AnelProgresso :valor="feitosHoje" :maximo="itens.length" :tamanho="96" :espessura="7" cor="var(--color-destaque-claro)" trilho="rgba(255,255,255,0.14)">
           <span class="numero text-2xl font-semibold">{{ feitosHoje }}/{{ itens.length }}</span>
@@ -73,24 +89,37 @@ function unidade(e: Exercicio, n: number) {
       </div>
     </section>
 
-    <section class="grid grid-cols-3 gap-3">
-      <div class="cartao !p-3 text-center">
+    <section v-if="mostrarAviso" class="cartao flex animate-surgir gap-3 bg-destaque/10" role="status">
+      <HeartHandshake :size="28" class="shrink-0 text-destaque" />
+      <div>
+        <h2 class="text-xl">Sentimos sua falta</h2>
+        <p class="text-apagado">
+          Faz {{ diasParado }} dias que você não treina. Que tal voltar hoje? Mesmo um exercício já conta.
+        </p>
+      </div>
+    </section>
+
+    <section v-if="recado" class="cartao grid gap-2">
+      <p class="flex items-center gap-2 text-sm font-medium text-apagado">
+        <MessageSquareQuote :size="18" class="text-destaque" /> Recado do Eder para esta semana
+      </p>
+      <p class="whitespace-pre-line text-lg leading-snug">{{ recado }}</p>
+    </section>
+
+    <section class="grid grid-cols-2 gap-3">
+      <div class="cartao !p-4 text-center">
         <p class="numero text-3xl font-semibold">{{ pontosHoje }}</p>
         <p class="text-xs text-apagado">pontos hoje</p>
       </div>
-      <RouterLink :to="{ name: 'ranking' }" class="cartao !p-3 text-center transition hover:shadow-[0_6px_24px_rgba(0,0,0,0.07)]">
+      <RouterLink :to="{ name: 'ranking' }" class="cartao !p-4 text-center transition hover:shadow-[0_6px_24px_rgba(0,0,0,0.07)]">
         <p class="numero flex items-center justify-center gap-1 text-3xl font-semibold">
           <Trophy :size="20" class="text-ouro" />{{ posicaoSemana ? `${posicaoSemana}º` : '–' }}
         </p>
-        <p class="text-xs text-apagado"><span class="numero">{{ pontosSemana }}</span> pts na semana</p>
+        <p class="text-xs text-apagado">na turma · <span class="numero">{{ pontosSemana }}</span> pts na semana</p>
       </RouterLink>
-      <div class="cartao !p-3 text-center">
-        <p class="numero flex items-center justify-center gap-1 text-3xl font-semibold">
-          <Flame :size="20" class="text-destaque" />{{ sequencia }}
-        </p>
-        <p class="text-xs text-apagado">dias seguidos</p>
-      </div>
     </section>
+
+    <ChamaSequencia :dias="sequencia" :melhor="recorde" :completo-hoje="completoHoje" />
 
     <section class="grid gap-3">
       <div class="flex items-baseline justify-between">

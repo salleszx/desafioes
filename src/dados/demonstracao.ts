@@ -45,6 +45,7 @@ export async function semearDemonstracao(servicos: Servicos) {
     const desafio = await servicos.desafioDoDia(data)
     for (const aluno of USUARIOS_DEMONSTRACAO.filter((u) => u.papel === 'aluno')) {
       if (sorte() > DEDICACAO[aluno.id] + 0.1) continue // não treinou nesse dia
+      if (aluno.id === 'diego' && d <= 3) continue // exemplo de aluno parado, para o aviso aparecer
       for (const item of desafio.itens) {
         const exercicio = await servicos.exercicio(item.exercicioId)
         const alvo = alvoParaNivel(exercicio, aluno.nivel)

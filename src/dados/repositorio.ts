@@ -11,6 +11,8 @@ export interface Configuracao {
   dificuldades: Record<string, Dificuldade>
   /** Aviso de prêmios do ranking (em aberto até o Eder decidir). */
   premios: string
+  /** Recado do Eder para a semana; só aparece na semana em que foi escrito. */
+  recado?: { texto: string; semana: string }
 }
 
 export interface Repositorio {
@@ -56,7 +58,10 @@ export class RepositorioLocal implements Repositorio {
   private carregar(): Banco {
     try {
       const texto = this.armazenamento?.getItem(CHAVE)
-      if (texto) return { ...bancoVazio(), ...JSON.parse(texto) }
+      if (texto) {
+        const salvo = JSON.parse(texto)
+        return { ...bancoVazio(), ...salvo, configuracao: { ...bancoVazio().configuracao, ...salvo.configuracao } }
+      }
     } catch {
       // armazenamento indisponível ou corrompido: começa vazio
     }
